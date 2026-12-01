@@ -15,3 +15,4 @@ const getCollectionFn = (collection) => {
 
 
 // Create whatever collections is needed
+export const problems = getCollectionFn('problems');
