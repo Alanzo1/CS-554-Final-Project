@@ -1,20 +1,30 @@
 import { useState } from 'react';
+import { useQuery, useMutation } from '@apollo/client/react';
 import CodeEditor from '../components/CodeEditor.jsx';
+import { GET_PROBLEM } from '../graphql/queries.js';
+import { SUBMIT_SOLUTION } from '../graphql/mutations.js';
 
-// Hardcoded placeholder
-const problem = {
-  slug: 'placeholder-problem',
-  title: 'Placeholder Problem',
-  description: 'Placeholder description: John Website',
-  examples: [{ input: 'John', output: 'Website' }, { input: 'Something', output: 'Else' }],
-  starterCode: ''
-};
+// Hardcoded until routes are setup
+const slug = 'placeholder-problem';
 
 function ProblemPage() {
-  const [code, setCode] = useState(problem.starterCode);
+  const { data: problemData, loading: problemLoading, error: problemError } = useQuery(GET_PROBLEM, {
+    variables: { slug }
+  });
+  const [code, setCode] = useState(null);
+
+  const [submitSolution, { data, loading, error }] = useMutation(SUBMIT_SOLUTION);
+
+  if (problemLoading) return <p>Loading...</p>;
+  if (problemError) return <p>{problemError.message}</p>;
+
+  const problem = problemData.problem;
+  if (!problem) return <p>Problem not found</p>;
+
+  const currentCode = code ?? problem.starterCode;
 
   const handleSubmit = () => {
-    // Setup send code to the submitSolution mutation
+    submitSolution({ variables: { problemSlug: problem.slug, code: currentCode, language: 'javascript' } });
   };
 
   return (
@@ -31,10 +41,17 @@ function ProblemPage() {
       </div>
 
       <div style={{ flex: 1 }}>
-        <CodeEditor value={code} onChange={setCode} height="70vh" />
-        <button type="button" onClick={handleSubmit} style={{ marginTop: 8 }}>
-          Submit
+        <CodeEditor value={currentCode} onChange={setCode} height="70vh" />
+        <button type="button" onClick={handleSubmit} disabled={loading} style={{ marginTop: 8 }}>
+          {loading ? 'Running...' : 'Submit'}
         </button>
+        {error && <p>{error.message}</p>}
+        {data && (
+          <p>
+            {data.submitSolution.error ??
+              `${data.submitSolution.passed}/${data.submitSolution.total} passed`}
+          </p>
+        )}
       </div>
     </div>
   );
