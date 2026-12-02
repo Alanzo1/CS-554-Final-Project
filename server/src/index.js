@@ -7,8 +7,7 @@ import {ApolloServer} from '@apollo/server';
 import {expressMiddleware} from '@as-integrations/express5';
 import {ApolloServerPluginDrainHttpServer} from '@apollo/server/plugin/drainHttpServer';
 
-import {typeDefs} from './graphql/typeDefs.js';
-import {resolvers} from './graphql/resolvers.js';
+import {typeDefs, resolvers} from './graphql/index.js';
 import {dbConnection} from './db/mongoConnection.js';
 import {redisConnection} from './cache/redisConnection.js';
 
