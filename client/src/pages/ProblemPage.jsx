@@ -5,7 +5,7 @@ import { GET_PROBLEM } from '../graphql/queries.js';
 import { SUBMIT_SOLUTION } from '../graphql/mutations.js';
 
 // Hardcoded until routes are setup
-const slug = 'placeholder-problem';
+const slug = 'two-sum';
 
 function ProblemPage() {
   const { data: problemData, loading: problemLoading, error: problemError } = useQuery(GET_PROBLEM, {
