@@ -5,7 +5,7 @@ import {
 } from '../../db/mongoCollections.js';
 import {runSubmission} from '../../runner/runSubmission.js';
 
-const resolvers = {
+export const resolvers = {
   Mutation: {
     submitSolution: async (_, args) => {
       if (args.language !== 'javascript') {
@@ -56,5 +56,3 @@ const resolvers = {
     }
   }
 };
-
-export default resolvers;
