@@ -27,6 +27,12 @@ function ProblemPage() {
     submitSolution({ variables: { problemSlug: problem.slug, code: currentCode, language: 'javascript' } });
   };
 
+  const handleReset = () => {
+    if (window.confirm('Reset sandbox to the starter code?')) {
+      setCode(null);
+    }
+  };
+
   return (
     <div style={{ display: 'flex', gap: 16, padding: 16, textAlign: 'left' }}>
       <div style={{ flex: 1 }}>
@@ -44,6 +50,9 @@ function ProblemPage() {
         <CodeEditor value={currentCode} onChange={setCode} height="70vh" />
         <button type="button" onClick={handleSubmit} disabled={loading} style={{ marginTop: 8 }}>
           {loading ? 'Running...' : 'Submit'}
+        </button>
+        <button type="button" onClick={handleReset} style={{ marginTop: 8, marginLeft: 8 }}>
+          Reset
         </button>
         {error && <p>{error.message}</p>}
         {data && (
