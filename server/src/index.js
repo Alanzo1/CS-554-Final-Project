@@ -10,9 +10,16 @@ import {ApolloServerPluginDrainHttpServer} from '@apollo/server/plugin/drainHttp
 import {typeDefs, resolvers} from './graphql/index.js';
 import {dbConnection} from './db/mongoConnection.js';
 import {redisConnection} from './cache/redisConnection.js';
+import { sessionMiddleware } from './cache/session.js';
 
 const PORT = process.env.PORT || 4000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+
+// Databases
+await dbConnection();
+console.log('Connected to MongoDB');
+await redisConnection();
+console.log('Connected to Redis');
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -27,9 +34,10 @@ await apollo.start();
 
 app.use(
   '/graphql',
-  cors({origin: CLIENT_ORIGIN, credentials: true}),
   express.json(),
-  expressMiddleware(apollo)
+  expressMiddleware(apollo, {
+    context: async ({req}) => ({session: req.session})
+  })
 );
 
 // Socket.io (same port as Apollo)
@@ -41,12 +49,6 @@ io.on('connection', (socket) => {
   console.log('socket connected:', socket.id);
   socket.on('disconnect', () => console.log('socket disconnected:', socket.id));
 });
-
-// Databases
-await dbConnection();
-console.log('Connected to MongoDB');
-await redisConnection();
-console.log('Connected to Redis');
 
 httpServer.listen(PORT, () => {
   console.log(`Server ready at http://localhost:${PORT}/graphql`);
