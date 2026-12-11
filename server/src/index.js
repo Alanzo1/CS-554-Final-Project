@@ -11,6 +11,7 @@ import {typeDefs, resolvers} from './graphql/index.js';
 import {dbConnection} from './db/mongoConnection.js';
 import {redisConnection} from './cache/redisConnection.js';
 import { sessionMiddleware } from './cache/session.js';
+import { socketAuth } from './sockets/auth.js';
 
 const PORT = process.env.PORT || 4000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
@@ -23,6 +24,10 @@ console.log('Connected to Redis');
 
 const app = express();
 const httpServer = http.createServer(app);
+
+const sessions = await sessionMiddleware();
+app.use(cors({origin: CLIENT_ORIGIN, credentials: true}));
+app.use(sessions);
 
 // Apollo
 const apollo = new ApolloServer({
@@ -45,8 +50,12 @@ const io = new Server(httpServer, {
   cors: {origin: CLIENT_ORIGIN, credentials: true}
 });
 
+io.engine.use(sessions);
+io.use(socketAuth);
+
 io.on('connection', (socket) => {
-  console.log('socket connected:', socket.id);
+  const {userId} = socket.data;
+  console.log(`socket connected: ${socket.id} (user ${userId})`);
   socket.on('disconnect', () => console.log('socket disconnected:', socket.id));
 });
 
