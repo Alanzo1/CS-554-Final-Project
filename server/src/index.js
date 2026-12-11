@@ -56,7 +56,12 @@ io.use(socketAuth);
 io.on('connection', (socket) => {
   const {userId} = socket.data;
   console.log(`socket connected: ${socket.id} (user ${userId})`);
-  socket.on('disconnect', () => console.log('socket disconnected:', socket.id));
+
+  socket.join(`user:${userId}`);
+
+  socket.on('disconnect', () => {
+    console.log(`socket disconnected: ${socket.id} (user ${userId})`);
+  });
 });
 
 httpServer.listen(PORT, () => {
