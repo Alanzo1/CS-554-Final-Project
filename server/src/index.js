@@ -10,12 +10,31 @@ import {ApolloServerPluginDrainHttpServer} from '@apollo/server/plugin/drainHttp
 import {typeDefs, resolvers} from './graphql/index.js';
 import {dbConnection} from './db/mongoConnection.js';
 import {redisConnection} from './cache/redisConnection.js';
+import { sessionMiddleware } from './cache/session.js';
+import { socketAuth } from './sockets/auth.js';
+import devAuthRoutes from './routes/devAuth.js';
 
 const PORT = process.env.PORT || 4000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
+// Databases
+await dbConnection();
+console.log('Connected to MongoDB');
+await redisConnection();
+console.log('Connected to Redis');
+
 const app = express();
 const httpServer = http.createServer(app);
+
+const sessions = await sessionMiddleware();
+app.use(cors({origin: CLIENT_ORIGIN, credentials: true}));
+app.use(sessions);
+
+// TEMP
+if (process.env.DEV_AUTH === 'true' && process.env.NODE_ENV !== 'production') {
+  app.use('/dev', devAuthRoutes);
+  console.log('DEV_AUTH enabled: /dev/login is available');
+}
 
 // Apollo
 const apollo = new ApolloServer({
@@ -27,9 +46,10 @@ await apollo.start();
 
 app.use(
   '/graphql',
-  cors({origin: CLIENT_ORIGIN, credentials: true}),
   express.json(),
-  expressMiddleware(apollo)
+  expressMiddleware(apollo, {
+    context: async ({req}) => ({session: req.session})
+  })
 );
 
 // Socket.io (same port as Apollo)
@@ -37,16 +57,19 @@ const io = new Server(httpServer, {
   cors: {origin: CLIENT_ORIGIN, credentials: true}
 });
 
-io.on('connection', (socket) => {
-  console.log('socket connected:', socket.id);
-  socket.on('disconnect', () => console.log('socket disconnected:', socket.id));
-});
+io.engine.use(sessions);
+io.use(socketAuth);
 
-// Databases
-await dbConnection();
-console.log('Connected to MongoDB');
-await redisConnection();
-console.log('Connected to Redis');
+io.on('connection', (socket) => {
+  const {userId} = socket.data;
+  console.log(`socket connected: ${socket.id} (user ${userId})`);
+
+  socket.join(`user:${userId}`);
+
+  socket.on('disconnect', () => {
+    console.log(`socket disconnected: ${socket.id} (user ${userId})`);
+  });
+});
 
 httpServer.listen(PORT, () => {
   console.log(`Server ready at http://localhost:${PORT}/graphql`);
