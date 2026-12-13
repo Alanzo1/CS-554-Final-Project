@@ -12,6 +12,7 @@ import {dbConnection} from './db/mongoConnection.js';
 import {redisConnection} from './cache/redisConnection.js';
 import { sessionMiddleware } from './cache/session.js';
 import { socketAuth } from './sockets/auth.js';
+import { registerSockets } from './sockets/index.js';
 import devAuthRoutes from './routes/devAuth.js';
 
 const PORT = process.env.PORT || 4000;
@@ -58,18 +59,7 @@ const io = new Server(httpServer, {
 });
 
 io.engine.use(sessions);
-io.use(socketAuth);
-
-io.on('connection', (socket) => {
-  const {userId} = socket.data;
-  console.log(`socket connected: ${socket.id} (user ${userId})`);
-
-  socket.join(`user:${userId}`);
-
-  socket.on('disconnect', () => {
-    console.log(`socket disconnected: ${socket.id} (user ${userId})`);
-  });
-});
+registerSockets(io);
 
 httpServer.listen(PORT, () => {
   console.log(`Server ready at http://localhost:${PORT}/graphql`);
