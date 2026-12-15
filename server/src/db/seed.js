@@ -15,7 +15,7 @@ const problemList = [
     ],
     // Hidden test cases
     testCases: [
-      {args: [3, 3], expected: [0, 1]},
+      {args: [[3, 3], 6], expected: [0, 1]},
     ]
   }
 ];
