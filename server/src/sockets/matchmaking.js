@@ -51,7 +51,7 @@ const startMatch = async (io, [userA, userB]) => {
 
         if (socketsA.length === 0 || socketsB.length === 0) {
             console.log('pair dropped: a player went offline');
-            await request([userA, userB].filter((_, i) => [socketsA, socketsB][i]));
+            await requeue([userA, userB].filter((_, i) => [socketsA, socketsB][i].length > 0));
             return;
         }
 
