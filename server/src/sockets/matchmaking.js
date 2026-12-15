@@ -1,4 +1,5 @@
 import { redisConnection } from "../cache/redisConnection.js";
+import { getRandomProblem } from "../db/problems.js";
 
 // redis keys used by matchmaking
 export const QUEUE_KEY = 'mm:queue';
@@ -31,6 +32,20 @@ export const tryPair = async () => {
     return [res[0], res[2]];
 };
 
+const startMatch = async (io, [userA, userB]) => {
+    try {
+        const problem = await getRandomProblem();
+        console.log(`match: ${userA} vs ${userB} on ${problem.slug}`);
+    } catch (e) {
+        console.error('startMatch failed, requeueing players:', e);
+        const client = await redisConnection();
+        await client.zAdd(QUEUE_KEY, [
+            {score: Date.now(), value: userA},
+            {score: Date.now(), value: userB}
+        ]);
+    }
+};
+
 export const registerMatchmaking = (io, socket) => {
     const {userId} = socket.data;
 
@@ -48,7 +63,7 @@ export const registerMatchmaking = (io, socket) => {
             reply(ack, { ok: true, status: 'queued' });
 
             const pair = await tryPair();
-            if (pair) console.log(`paired ${pair[0]} vs. ${pair[1]}`);
+            if (pair) await startMatch(io, pair);
         } catch (e) {
             console.error('queue:join failed:', e);
             reply(ack, { ok: false, error: 'Could not join queue' });
