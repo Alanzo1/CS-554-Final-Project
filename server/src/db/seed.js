@@ -13,9 +13,14 @@ const problemList = [
       {input: 'nums = [2,7,11,15], target = 9', output: '[0,1]'},
       {input: 'nums = [3,2,4], target = 6', output: '[1,2]'}
     ],
-    // Hidden test cases
+    // hidden: false, user sees the details
+    // hidden: true, user only sees how many passed
     testCases: [
-      {args: [3, 3], expected: [0, 1]},
+      {args: [[2, 7, 11, 15], 9], expected: [0, 1], hidden: false},
+      {args: [[3, 2, 4], 6], expected: [1, 2], hidden: false},
+      {args: [[3, 3], 6], expected: [0, 1], hidden: true},
+      {args: [[-1, -2, -3, -4, -5], -8], expected: [2, 4], hidden: true},
+      {args: [[0, 4, 3, 0], 0], expected: [0, 3], hidden: true}
     ]
   }
 ];

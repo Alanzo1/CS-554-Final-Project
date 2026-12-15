@@ -1,4 +1,4 @@
-import {dbConnection} from './mongoConnection.js';
+import { dbConnection } from "./mongoConnection.js";
 
 const getCollectionFn = (collection) => {
   let _col = undefined;
@@ -13,7 +13,7 @@ const getCollectionFn = (collection) => {
   };
 };
 
-
 // Create whatever collections is needed
-export const problems = getCollectionFn('problems');
-export const submissions = getCollectionFn('submissions');
+export const problems = getCollectionFn("problems");
+export const submissions = getCollectionFn("submissions");
+export const users = getCollectionFn("users");

@@ -5,7 +5,17 @@ export const SUBMIT_SOLUTION = gql`
     submitSolution(problemSlug: $problemSlug, code: $code, language: $language) {
       passed
       total
+      runtimeMs
       error
+      output
+      results {
+        hidden
+        ran
+        passed
+        input
+        expected
+        actual
+      }
     }
   }
 `;

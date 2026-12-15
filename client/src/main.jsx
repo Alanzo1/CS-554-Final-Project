@@ -6,7 +6,10 @@ import './index.css'
 import App from './App.jsx'
 
 const client = new ApolloClient({
-  link: new HttpLink({ uri: 'http://localhost:4000/graphql' }),
+  link: new HttpLink({ 
+    uri: 'http://localhost:4000/graphql',
+    credentials: 'include' // send the session cookie 
+  }),
   cache: new InMemoryCache()
 })
 
