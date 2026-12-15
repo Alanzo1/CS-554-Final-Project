@@ -54,7 +54,11 @@ app.use(
   "/graphql",
   express.json(),
   expressMiddleware(apollo, {
-    context: async ({ req }) => ({ session: req.session }),
+    context: async ({ req, res }) => ({
+      req: req, //access session
+      res: res, //clear cookies for logout
+      session: req.session,
+    }),
   })
 );
 

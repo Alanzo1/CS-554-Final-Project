@@ -1,4 +1,13 @@
 export const typeDefs = `#graphql
+  type TestResult {
+    hidden: Boolean!
+    ran: Boolean!
+    passed: Boolean!
+    input: String
+    expected: String
+    actual: String
+  }
+
   type Submission {
     _id: ID!
     problemSlug: String!
@@ -8,6 +17,8 @@ export const typeDefs = `#graphql
     total: Int!
     runtimeMs: Int
     error: String
+    output: String
+    results: [TestResult!]!
     createdAt: String!
   }
 

@@ -1,3 +1,8 @@
 export default function Home() {
-    return <h1>Home</h1>;
+    return (
+        <main className="home">
+            <h2>Battle game</h2>
+            <button className="play-button" onClick={() => window.location.href = "/play"}>Play</button>
+        </main>
+    )
 }
