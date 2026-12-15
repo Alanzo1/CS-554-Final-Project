@@ -12,7 +12,8 @@ import { dbConnection } from "./db/mongoConnection.js";
 import { users as userCollection } from "./db/mongoCollections.js";
 import { redisConnection } from "./cache/redisConnection.js";
 import { sessionMiddleware } from "./cache/session.js";
-import { socketAuth } from "./sockets/auth.js";
+import { registerSockets } from "./sockets/index.js";
+import { resetQueue } from "./sockets/matchmaking.js";
 import devAuthRoutes from "./routes/devAuth.js";
 
 const PORT = process.env.PORT || 4000;
@@ -25,7 +26,8 @@ const users = await userCollection();
 await users.createIndex({ username: 1 }, { unique: true });
 await users.createIndex({ email: 1 }, { unique: true });
 await redisConnection();
-console.log("Connected to Redis");
+console.log('Connected to Redis');
+await resetQueue();
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -66,18 +68,7 @@ const io = new Server(httpServer, {
 });
 
 io.engine.use(sessions);
-io.use(socketAuth);
-
-io.on("connection", (socket) => {
-  const { userId } = socket.data;
-  console.log(`socket connected: ${socket.id} (user ${userId})`);
-
-  socket.join(`user:${userId}`);
-
-  socket.on("disconnect", () => {
-    console.log(`socket disconnected: ${socket.id} (user ${userId})`);
-  });
-});
+registerSockets(io);
 
 httpServer.listen(PORT, () => {
   console.log(`Server ready at http://localhost:${PORT}/graphql`);
