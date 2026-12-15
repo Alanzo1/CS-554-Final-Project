@@ -5,13 +5,14 @@ import { SIGNUP_USER } from "../../graphql/mutations.js";
 export default function Signup() {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [email, setEmail] = useState("");
     const [signup, { loading, error }] = useMutation(SIGNUP_USER);
     const navigate = useNavigate();
 
     async function handleSignup(e) {
         e.preventDefault();
         try {
-            await signup({ variables: { username, password } });
+            await signup({ variables: { username, email, password } });
             navigate("/login");
         } catch (err) {
             console.error(err);
@@ -26,6 +27,13 @@ export default function Signup() {
                     placeholder="Username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
+                    required
+                />
+                <input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
                 />
                 <input

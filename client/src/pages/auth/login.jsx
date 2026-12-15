@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { LOGIN_USER } from "../../graphql/mutations.js";
 
 export default function Login() {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const location = useLocation();
+    const errorMessage = location.state?.error;
+
 
     const [login, { loading, error }] = useMutation(LOGIN_USER);
     const navigate = useNavigate();
@@ -14,18 +17,20 @@ export default function Login() {
         e.preventDefault();
 
         try {
-            await login({ variables: { username, password } });
+            const result = await login({ variables: { username, password } });
+            console.log(result.data)
             navigate("/profile");
         } catch (err) {
             console.error(err);
         }
     }
 
+
     return (
         <main className="login">
             <h1>Login</h1>
             <form onSubmit={handleLogin}>
-                <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+                <input type="string" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
                 <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 <button className="login-button" type="submit" disabled={loading}>
                     {loading ? "Logging in..." : "Login"}
@@ -33,6 +38,7 @@ export default function Login() {
 
                 {error && <p className="error">{error.message}</p>}
             </form>
+            {errorMessage && <p className="error">{errorMessage}</p>}
             <p>Don't have an account? <a href="/signup">Sign up</a></p>
         </main>
     );
