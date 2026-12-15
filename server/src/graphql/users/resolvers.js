@@ -92,5 +92,80 @@ export const resolvers = {
         losses: losses,
       };
     },
+
+    login: async (_, args, context) => {
+      const email = args.email.trim().toLowerCase();
+      const password = args.password;
+      const users = await userCollection();
+      const user = await users.findOne({ email: email });
+      const valid = await bcrypt.compare(password, user.hashedPassword);
+
+      if (!user || !valid) {
+        throw new GraphQLError("Invalid credentials", {
+          extensions: { code: "UNAUTHENTICATED" },
+        });
+      }
+
+      //express session middleware: https://expressjs.com/en/resources/middleware/session/
+      //regenerate session to prevent fixation
+      await new Promise((resolve, reject) => {
+        context.req.session.regenerate((err) => {
+          if (err) {
+            reject(err);
+          } else {
+            resolve();
+          }
+        });
+      });
+
+      //store id of authenticated user
+      context.req.session.userId = user._id.toString();
+      context.session = context.req.session;
+
+      //Redis session storage
+      await new Promise((resolve, reject) => {
+        context.req.session.save((err) => {
+          if (err) {
+            reject(err);
+          } else {
+            resolve();
+          }
+        });
+      });
+
+      let _id = user._id.toString();
+      const username = user.username;
+      const user_email = user.email;
+      const elo = user.elo;
+      const wins = user.wins;
+      const losses = user.losses;
+
+      return {
+        _id: _id,
+        username: username,
+        email: email,
+        elo: elo,
+        wins: wins,
+        losses: losses,
+      };
+    },
+
+    logout: async (_, args, context) => {
+      //destroy session
+      await new Promise((resolve, reject) => {
+        context.req.session.destroy((err) => {
+          if (err) {
+            reject(err);
+          } else {
+            resolve();
+          }
+        });
+      });
+
+      //clear session context and cookie
+      context.session = null;
+      context.res.clearCookie("sid");
+      return true;
+    },
   },
 };
