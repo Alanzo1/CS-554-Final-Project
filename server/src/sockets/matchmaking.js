@@ -3,6 +3,10 @@ import { getRandomProblem } from "../db/problems.js";
 
 // redis keys used by matchmaking
 export const QUEUE_KEY = 'mm:queue';
+const MATCH_TTL = 60 * 60; // matches expire after an hour
+const matchKey = (matchId) => `match:${matchId}`; // hash with match info
+const activeKey = (userId) => `mm:active:${userId}`; // userId -> current matchId
+const roomName = (matchId) => `room:${matchId}`; // socket room
 
 // acknowledgment callback if the client passes one
 const reply = (ack, data) => {
@@ -32,28 +36,81 @@ export const tryPair = async () => {
     return [res[0], res[2]];
 };
 
+const requeue = async (userIds) => {
+    if (userIds.length === 0) return;
+    const client = await redisConnection();
+    await client.zAdd(QUEUE_KEY, userIds.map((id) => ({ score: Date.now(), value: id })));
+}
+
 const startMatch = async (io, [userA, userB]) => {
     try {
+        const [socketsA, socketsB] = await Promise.all([
+            io.in(`user:${userA}`).fetchSockets(),
+            io.in(`user:${userB}`).fetchSockets()
+        ]);
+
+        if (socketsA.length === 0 || socketsB.length === 0) {
+            console.log('pair dropped: a player went offline');
+            await request([userA, userB].filter((_, i) => [socketsA, socketsB][i]));
+            return;
+        }
+
         const problem = await getRandomProblem();
+        const matchId = crypto.randomUUID();
+        const startedAt = Date.now();
+
+        // save match and mark both players busy in match
+        const client = await redisConnection();
+        await client.multi()
+            .hSet(matchKey(matchId), {
+                playerA: userA,
+                playerB: userB,
+                problemSlug: problem.slug,
+                status: 'active',
+                startedAt: String(startedAt)
+            })
+            .expire(matchKey(matchId), MATCH_TTL)
+            .setEx(activeKey(userA), MATCH_TTL, matchId)
+            .setEx(activeKey(userB), MATCH_TTL, matchId)
+            .exec();
+
+        // every open tab of the players joins the room
+        io.in(`user:${userA}`).socketsJoin(roomName(matchId));
+        io.in(`user:${userB}`).socketsJoin(roomName(matchId));
+
+        // each player gets the opponents name
+        const info = {matchId, problem: {slug: problem.slug, title: problem.title}, startedAt};
+        io.to(`user:${userA}`).emit('match:found', {...info, opponent: userB});
+        io.to(`user:${userB}`).emit('match:found', {...info, opponent: userA});
+
         console.log(`match: ${userA} vs ${userB} on ${problem.slug}`);
     } catch (e) {
         console.error('startMatch failed, requeueing players:', e);
-        const client = await redisConnection();
-        await client.zAdd(QUEUE_KEY, [
-            {score: Date.now(), value: userA},
-            {score: Date.now(), value: userB}
-        ]);
+        await requeue([userA, userB]);
     }
 };
 
 export const registerMatchmaking = (io, socket) => {
     const {userId} = socket.data;
 
+    (async () => {
+        try {
+            const client = await redisConnection();
+            const matchId = await client.get(activeKey(userId));
+            if (matchId) socket.join(roomName(matchId));
+        } catch (e) {
+            console.error('rejoin match room failed:', e);
+        }
+    })();
+
     // client emits a queue:join
     socket.on('queue:join', async (ack) => {
         try {
             const client = await redisConnection();
 
+            if (await client.exists(activeKey(userId))) {
+                return reply(ack, { ok: false, error: 'Already in a match' });
+            }
             if (await isQueued(client, userId)) {
                 return reply(ack, {ok: false, error: 'Already in queue'});
             }
