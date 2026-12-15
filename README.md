@@ -3,9 +3,16 @@
 ## Prerequisites
 
 - Node 20 or higher
-- Docker (use Orbstack or Docker Desktop). Open it before running `docker` commands.
+- Docker and Docker Compose (use Orbstack or Docker Desktop or Colima).
+- Docker should be running before starting the application or running `docker` commands.
 
 ## Setup
+
+Start Colima (if using on macOS) before starting the containers:
+
+```bash
+colima start
+```
 
 ```bash
 git clone https://github.com/Alanzo1/CS-554-Final-Project.git
@@ -50,3 +57,68 @@ If `package.json` changes after a pull, rerun `npm ci` in that folder.
 ## Adding packages
 
 Install packages from inside `client` or `server`. Commit `package.json` and `package-lock.json` together.
+
+## User Authentication
+
+User authentication is handled through GraphQL using Apollo and Express. Users and their accounts are stored in MongoDB. User account passwords are hashed using bcrypt.
+
+Account creation requirements:
+
+- Usernames must be between 3 and 30 characters.
+- Usernames may contain letters, numbers, and underscores.
+- Usernames and emails must be unique.
+- Passwords must be at least 12 characters.
+- Passwords cannot exceed bcrypts byte limit of 72.
+- Email must be in a valid email format.
+
+Login creates an authenticated session that is stored in Redis using express-session and connect-redis.
+
+Sessions are regenereated upon successful login to prevent session fixation attacks.
+Sessions expire after 24 hours.
+
+Logging out destroys the session in Redis and clears the session cookie.
+
+Login and Logout require the client to support session cookies for authentication to persist between requests.
+
+### GraphQL Operations
+
+Available on the Apollo Client at http://localhost:4000/graphql
+
+Signup:
+
+```graphql
+mutation {
+  signup(
+    username: "testUser"
+    email: "user@test.com"
+    password: "Password123!"
+  ) {
+    _id
+    username
+    email
+    elo
+    wins
+    losses
+  }
+}
+```
+
+Login:
+
+```graphql
+mutation {
+  login(email: "user@test.com", password: "Password123!") {
+    _id
+    username
+    email
+  }
+}
+```
+
+Logout:
+
+```graphql
+mutation {
+  logout
+}
+```
