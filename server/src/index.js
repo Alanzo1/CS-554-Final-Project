@@ -14,6 +14,7 @@ import { sessionMiddleware } from './cache/session.js';
 import { socketAuth } from './sockets/auth.js';
 import { registerSockets } from './sockets/index.js';
 import devAuthRoutes from './routes/devAuth.js';
+import { resetQueue } from './sockets/matchmaking.js';
 
 const PORT = process.env.PORT || 4000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
@@ -23,6 +24,7 @@ await dbConnection();
 console.log('Connected to MongoDB');
 await redisConnection();
 console.log('Connected to Redis');
+await resetQueue();
 
 const app = express();
 const httpServer = http.createServer(app);

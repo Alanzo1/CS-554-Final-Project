@@ -1,3 +1,5 @@
+import { redisConnection } from "../cache/redisConnection.js";
+
 // redis keys used by matchmaking
 export const QUEUE_KEY = 'mm:queue';
 
@@ -6,24 +8,60 @@ const reply = (ack, data) => {
     if (typeof ack === 'function') ack(data);
 };
 
+// clear stuff from previous server run
+export const resetQueue = async () => {
+    const client = await redisConnection();
+    await client.del(QUEUE_KEY);
+};
+
+const isQueued = async (client, userId) => (await client.zScore(QUEUE_KEY, userId)) !== null;
+
 export const registerMatchmaking = (io, socket) => {
     const {userId} = socket.data;
 
     // client emits a queue:join
     socket.on('queue:join', async (ack) => {
-        console.log(`queue:join from ${userId}`);
-        // TODO: add user to the redis queue then try to pair
-        reply(ack, {ok: true, status: 'queued'});
+        try {
+            const client = await redisConnection();
+
+            if (await isQueued(client, userId)) {
+                return reply(ack, {ok: false, error: 'Already in queue'});
+            }
+
+            await client.zAdd(QUEUE_KEY, { score: Date.now(), value: userId });
+            console.log(`queue:join ${userId} (queue size ${await client.zCard(QUEUE_KEY)})`);
+            reply(ack, { ok: true, status: 'queued' });
+        } catch (e) {
+            console.error('queue:join failed:', e);
+            reply(ack, { ok: false, error: 'Could not join queue' });
+        }
     });
 
     // client emits a queue:leave
     socket.on('queue:leave', async (ack) => {
-        console.log(`queue:leave from ${userId}`);
-        // TODO: remove user from redis queue
-        reply(ack, {ok: true, status: 'idle'});
+        try {
+            const client = await redisConnection();
+            await client.zRem(QUEUE_KEY, userId);
+            console.log(`queue:leave ${userId}`);
+            reply(ack, { ok: true, status: 'idle' });
+        } catch (e) {
+            console.error('queue:leave failed:', e);
+            reply(ack, { ok: false, error: 'Could not leave queue' });
+        }
     });
 
+    // user disconnection while in queue
     socket.on('disconnect', async () => {
-        // TODO: remove user from queue if they are waiting and disconnect
-    })
-}
+        try {
+            // only drop is last open tab
+            const stillConnected = await io.in(`user:${userId}`).fetchSockets();
+            if (stillConnected.length === 0) {
+                const client = await redisConnection();
+                const removed = await client.zRem(QUEUE_KEY, userId);
+                if (removed) console.log(`removed ${userId} from queue (disconnected)`);
+            }
+        } catch (e) {
+            console.error('queue cleanup on disconnect failed:', e);
+        }
+    });
+};
