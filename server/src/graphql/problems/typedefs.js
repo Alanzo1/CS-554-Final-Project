@@ -14,6 +14,7 @@ export const typeDefs = `#graphql
   }
 
   extend type Query {
+    problems: [Problem!]!
     problem(slug: String!): Problem
   }
 `;
