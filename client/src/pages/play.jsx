@@ -1,3 +1,92 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from 'react-router-dom';
+import { socket, connectSocket } from '../socket.js';
+
 export default function Play() {
-    return <h1>Play</h1>;
+    const navigate = useNavigate();
+    const [status, setStatus] = useState('idle');
+    const [error, setError] = useState(null);
+
+    const searchingRef = useRef(false);
+    const setSearching = (value) => {
+        searchingRef.current = value;
+        setStatus(value ? 'searching' : 'idle');
+    };
+
+    useEffect(() => {
+        connectSocket();
+
+        const onMatchFound = (match) => {
+            searchingRef.current = false;
+            navigate(`/match/${match.matchId}`, { state: match });
+        };
+
+        // server restarts queue 
+        // user rejoin if previously searching
+        const onConnect = () => {
+            if (searchingRef.current) socket.emit('queue:join');
+        }
+
+        const onConnectError = (e) => {
+            if (error.message === 'unauthorized') setError('You need to login to play.');
+        }
+
+        socket.on('match:found', onMatchFound);
+        socket.on('connect', onConnect);
+        socket.on('connect_error', onConnectError);
+
+        return () => {
+            socket.off('match:found', onMatchFound);
+            socket.off('connect', onConnect);
+            socket.off('connect_error', onConnectError);
+
+            // left page while searching for match
+            if (searchingRef.current) {
+                socket.emit('queue:leave');
+                searchingRef.current = false
+            }
+        };
+     }, [navigate]);
+
+     const findMatch = () => {
+        setError(null);
+        setStatus('joining');
+
+        // fail after 5 secs of searching
+        socket.timeout(5000).emit('queue:join', (err, res) => {
+            if (err) {
+                setStatus('idle');
+                return setError('Server did not respond. Make sure you are logged in.');
+            }
+            if (!res.ok) {
+                setStatus('idle');
+                return setError(res.error);
+            }
+            setSearching(true);
+        });
+     };
+
+     const cancel = () => {
+        socket.emit('queue:leave');
+        setSearching(false);
+     };
+
+     return (
+        <div>
+            <h1>Play</h1>
+
+            {status === 'searching' ? (
+                <>
+                    <p>Searching for an opponent...</p>
+                    <button type="button" onClick={cancel}>Cancel</button>
+                </>
+            ) : (
+                <button type="button" onClick={findMatch} disabled={status === 'joining'}>
+                    {status === 'joining' ? 'Joining...' : "Find Match"}
+                </button>
+            )}
+
+            {error && <p>{error}</p>}
+        </div>
+     )
 }

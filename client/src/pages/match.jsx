@@ -1,7 +1,21 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 
 export default function Match() {
     const { matchId } = useParams();
+    const match = useLocation().state;
 
-    return <h1>Match: {matchId}</h1>;
+    return (
+        <div>
+            <h1>Match</h1>
+            {match ? (
+                <>
+                    <p>Opponent: {match.opponent}</p>
+                    <p>Problem: {match.problem.title}</p>
+                </>
+            ) : (
+                <p>Match {matchId}</p>
+            )}
+        </div>
+    );
 }
+
