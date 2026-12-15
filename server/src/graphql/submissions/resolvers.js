@@ -42,6 +42,8 @@ export const resolvers = {
         total: result.total,
         runtimeMs: result.runtimeMs,
         error: result.error,
+        output: result.output || '',
+        results: result.results || [],
         createdAt: new Date().toISOString()
       };
 

@@ -21,6 +21,12 @@ cp server/.env.example server/.env
 # start MongoDB and Redis
 docker compose up -d
 docker compose ps
+
+# image the code runner uses
+docker pull node:22-alpine
+
+# add the problems
+cd server && npm run seed && cd ..
 ```
 
 ## Running
