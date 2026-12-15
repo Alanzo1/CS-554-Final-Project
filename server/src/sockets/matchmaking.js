@@ -16,6 +16,21 @@ export const resetQueue = async () => {
 
 const isQueued = async (client, userId) => (await client.zScore(QUEUE_KEY, userId)) !== null;
 
+const POP_PAIR = `
+if redis.call('ZCARD', KEYS[1]) < 2 then
+    return {}
+end
+return redis.call('ZPOPMIN', KEYS[1], 2)
+`;
+
+export const tryPair = async () => {
+    const client = await redisConnection();
+    const res = await client.eval(POP_PAIR, { keys: [QUEUE_KEY] });
+    // ZPOPMIN returns [member, score, member, score]
+    if (!res || res.length < 4) return null;
+    return [res[0], res[2]];
+};
+
 export const registerMatchmaking = (io, socket) => {
     const {userId} = socket.data;
 
@@ -31,6 +46,9 @@ export const registerMatchmaking = (io, socket) => {
             await client.zAdd(QUEUE_KEY, { score: Date.now(), value: userId });
             console.log(`queue:join ${userId} (queue size ${await client.zCard(QUEUE_KEY)})`);
             reply(ack, { ok: true, status: 'queued' });
+
+            const pair = await tryPair();
+            if (pair) console.log(`paired ${pair[0]} vs. ${pair[1]}`);
         } catch (e) {
             console.error('queue:join failed:', e);
             reply(ack, { ok: false, error: 'Could not join queue' });
