@@ -19,3 +19,20 @@ export const SUBMIT_SOLUTION = gql`
     }
   }
 `;
+export const SIGNUP_USER = gql`
+    mutation SignupUser($username: String!, $password: String!) {
+        signup(username: $username, password: $password) {
+            _id
+            username
+        }
+    }
+`;
+
+export const LOGIN_USER = gql`
+    mutation LoginUser($username: String!, $password: String!) {
+        login(username: $username, password: $password) {
+            _id
+            username
+        }
+    }
+`;
