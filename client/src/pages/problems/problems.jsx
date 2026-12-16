@@ -20,7 +20,7 @@ export default function Problems() {
                     <ul className="problems-list">
                         {data.problems.map((problem) => (
                             <li className="problem-item" key={problem._id}>
-                                <Link to={`/problems/${problem.slug}`}>{problem.title}</Link>
+                                <Link className="prob-link" to={`/problems/${problem.slug}`}>{problem.title}</Link>
                             </li>
                         ))}
                     </ul>
