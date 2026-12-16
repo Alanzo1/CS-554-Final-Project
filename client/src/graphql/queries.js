@@ -1,4 +1,4 @@
-import { gql } from '@apollo/client';
+import { gql } from "@apollo/client";
 
 export const GET_PROBLEMS = gql`
   query GetProblems {
@@ -21,6 +21,19 @@ export const GET_PROBLEM = gql`
         output
       }
       starterCode
+    }
+  }
+`;
+
+export const GET_PROFILE = gql`
+  query GetProfile {
+    me {
+      _id
+      username
+      email
+      elo
+      wins
+      losses
     }
   }
 `;
