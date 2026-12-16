@@ -13,6 +13,7 @@ export default function Problems() {
         <main className="probs">
             <div>
                 <h1>Problems</h1>
+                <h2>Practice with these sample problems!</h2>
                 {data.problems.length === 0 ? (
                     <p>No problems yet</p>
                 ) : (

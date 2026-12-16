@@ -19,32 +19,28 @@
 }
 
 .nav-links,
-.nav-auth {
+.nav-auth,
+.nav-profile {
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
+    gap: 8px;
 }
 
 .navbar a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--text);
-    text-decoration: none;
-    font-size: 0.95rem;
+    padding: 10px 16px;
+    font-size: 0.9rem;
     font-weight: 500;
-    padding: 8px 16px;
+    color: #94a3b8;
+    text-decoration: none;
     border-radius: var(--radius-md);
+    transition: background-color 150ms, color 150ms;
+    /*^little switch effect */
 }
 
-.navbar a:hover {
-    background-color: var(--accent-bg);
-    color: var(--accent);
-}
-
+.navbar a:hover,
 .navbar a.active {
-    background-color: var(--accent-bg);
-    color: var(--accent);
+    background-color: rgba(167, 139, 250, 0.1);
+    color: #a78bfa;
 }
 
 .navbar .signup-link {

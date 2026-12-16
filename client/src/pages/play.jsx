@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import { socket, connectSocket } from '../socket.js';
+import "./play.css"
 
 export default function Play() {
     const navigate = useNavigate();
@@ -74,15 +75,18 @@ export default function Play() {
     return (
         <main className="play-page">
             <div>
-                <h1>Play</h1>
+                <header>
+                    <h1>Play</h1>
+                    <p className="play-desc">Test your skills against other players!</p>
+                </header>
 
                 {status === 'searching' ? (
                     <>
                         <p>Searching for an opponent...</p>
-                        <button type="button" onClick={cancel}>Cancel</button>
+                        <button className="cancel-button" type="button" onClick={cancel}>Cancel</button>
                     </>
                 ) : (
-                    <button type="button" onClick={findMatch} disabled={status === 'joining'}>
+                    <button className="play-button" type="button" onClick={findMatch} disabled={status === 'joining'}>
                         {status === 'joining' ? 'Joining...' : "Find Match"}
                     </button>
                 )}
