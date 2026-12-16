@@ -5,10 +5,10 @@ import {
 } from '../../db/mongoCollections.js';
 import {runSubmission} from '../../runner/runSubmission.js';
 
-// Limits so spamming submit can't start endless containers
+// Spam safeguard
 const MAX_RUNNING = 4; 
-const COOLDOWN_MS = 2000; // wait between submissions per user
-const running = new Set(); // users with a submission running right now
+const COOLDOWN_MS = 2000; 
+const running = new Set(); 
 const lastSubmit = new Map(); 
 
 const tooMany = (message) =>
@@ -56,7 +56,6 @@ export const resolvers = {
 
       running.add(submitter);
       lastSubmit.set(submitter, Date.now());
-      // Forget old entries so the map doesn't grow forever
       if (lastSubmit.size > 1000) {
         for (const [user, time] of lastSubmit) {
           if (Date.now() - time > COOLDOWN_MS) lastSubmit.delete(user);
