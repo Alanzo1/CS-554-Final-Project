@@ -56,7 +56,7 @@ export const resolvers = {
 
       running.add(submitter);
       lastSubmit.set(submitter, Date.now());
-      if (lastSubmit.size > 1000) {
+        if (lastSubmit.size > 1000) {
         for (const [user, time] of lastSubmit) {
           if (Date.now() - time > COOLDOWN_MS) lastSubmit.delete(user);
         }

@@ -10,6 +10,7 @@ export const typeDefs = `#graphql
 
   type Submission {
     _id: ID!
+    userId: ID
     problemSlug: String!
     language: String!
     code: String!
