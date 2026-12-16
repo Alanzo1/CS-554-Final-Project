@@ -2,8 +2,31 @@ import { GraphQLError } from "graphql";
 import { users as userCollection } from "../../db/mongoCollections.js";
 import bcrypt from "bcrypt";
 import { ObjectId } from "mongodb";
+import { redisConnection } from "../../cache/redisConnection.js";
 
 const MAX_BYTES = 72; //bcrypt limit
+const MAX_LOGIN_ATTEMPTS = 5;
+const MAX_IP_ATTEMPTS = 30;
+const LOGIN_WINDOW = 60; //seconds
+
+//Redis rate limiter, https://redis.io/docs/latest/commands/incr/#pattern-rate-limiter
+const limitLogin = async (key, maxAttempts) => {
+  const redis = await redisConnection();
+  const timestamp = Math.floor(Date.now() / (LOGIN_WINDOW * 1000));
+  const redisKey = `login:${key}:${timestamp}`;
+
+  const transaction = redis.multi();
+  transaction.incr(redisKey);
+  transaction.expire(redisKey, LOGIN_WINDOW);
+  const result = await transaction.exec();
+
+  const current = result[0];
+  if (current > maxAttempts) {
+    throw new GraphQLError("Too many login attempts. Try again later.", {
+      extensions: { code: "TOO_MANY_REQUESTS" },
+    });
+  }
+};
 
 export const resolvers = {
   Query: {
@@ -198,18 +221,38 @@ export const resolvers = {
     login: async (_, args, context) => {
       const username = args.username.trim();
       const password = args.password;
-      const users = await userCollection();
-      const user = await users.findOne({ username: username });
 
-      if (!user) {
+      //limit login attempts by IP address
+      await limitLogin(`ip:${context.req.ip}`, MAX_IP_ATTEMPTS);
+
+      //validate username
+      if (username.length < 3 || username.length > 30) {
+        throw new GraphQLError("Invalid credentials", {
+          extensions: { code: "UNAUTHENTICATED" },
+        });
+      }
+
+      if (!/^[a-zA-Z0-9_]+$/.test(username)) {
         throw new GraphQLError("Invalid credentials", {
           extensions: { code: "UNAUTHENTICATED" },
         });
       }
 
       if (Buffer.byteLength(password, "utf8") > MAX_BYTES) {
-        throw new GraphQLError("Password must be less than 73 characters", {
+        throw new GraphQLError("Password must be less than 73 bytes", {
           extensions: { code: "BAD_USER_INPUT" },
+        });
+      }
+
+      //limit login attempts by username
+      await limitLogin(`user:${username}`, MAX_LOGIN_ATTEMPTS);
+
+      const users = await userCollection();
+      const user = await users.findOne({ username: username });
+
+      if (!user) {
+        throw new GraphQLError("Invalid credentials", {
+          extensions: { code: "UNAUTHENTICATED" },
         });
       }
 
