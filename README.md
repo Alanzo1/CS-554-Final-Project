@@ -137,3 +137,31 @@ query {
   }
 }
 ```
+
+Public Profile Query:
+
+```graphql
+query {
+  profile(username: "testUser") {
+    _id
+    username
+    elo
+    wins
+    losses
+  }
+}
+```
+
+Leadboard Query (sorted by elo in descending order):
+
+```graphql
+query {
+  leaderboard {
+    _id
+    username
+    elo
+    wins
+    losses
+  }
+}
+```
