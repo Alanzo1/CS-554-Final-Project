@@ -9,7 +9,7 @@ export default function Match() {
             <h1>Match</h1>
             {match ? (
                 <>
-                    <p>Opponent: {match.opponent}</p>
+                    <p>Opponent: {match.opponent.username}</p>
                     <p>Problem: {match.problem.title}</p>
                 </>
             ) : (
