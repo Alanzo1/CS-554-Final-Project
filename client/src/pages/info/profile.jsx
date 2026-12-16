@@ -31,17 +31,19 @@ export default function Profile() {
 
     return (
         <main className="profile">
-            <h1>Profile</h1>
-            <div className="profile-info">
-                <p>Username: {user.username}</p>
-                <p>Email: {user.email}</p>
+            <div className="container">
+                <h1>Profile</h1>
+                <div className="profile-info">
+                    <p>Username: {user.username}</p>
+                    <p>Email: {user.email}</p>
+                </div>
+                <div className="profile-stats">
+                    <p>Elo: {user.elo}</p>
+                    <p>Wins: {user.wins}</p>
+                    <p>Losses: {user.losses}</p>
+                </div>
+                <button onClick={handleLogout}>Logout</button>
             </div>
-            <div className="profile-stats">
-                <p>Elo: {user.elo}</p>
-                <p>Wins: {user.wins}</p>
-                <p>Losses: {user.losses}</p>
-            </div>
-            <button onClick={handleLogout}>Logout</button>
         </main>
     )
 }
