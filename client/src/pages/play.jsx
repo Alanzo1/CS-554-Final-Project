@@ -29,7 +29,7 @@ export default function Play() {
         }
 
         const onConnectError = (e) => {
-            if (error.message === 'unauthorized') setError('You need to login to play.');
+            if (e.message === 'unauthorized') setError('You need to login to play.');
         }
 
         socket.on('match:found', onMatchFound);
