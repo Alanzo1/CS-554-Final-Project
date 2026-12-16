@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { LOGIN_USER } from "../../graphql/mutations.js";
+import { GET_PROFILE } from "../../graphql/queries.js";
 
 export default function Login() {
     const [username, setUsername] = useState("");
@@ -10,7 +11,7 @@ export default function Login() {
     const errorMessage = location.state?.error;
 
 
-    const [login, { loading, error }] = useMutation(LOGIN_USER);
+    const [login, { loading, error }] = useMutation(LOGIN_USER, { refetchQueries: [{ query: GET_PROFILE }], awaitRefetchQueries: true });
     const navigate = useNavigate();
 
     async function handleLogin(e) {

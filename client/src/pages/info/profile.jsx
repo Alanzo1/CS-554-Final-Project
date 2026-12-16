@@ -1,15 +1,33 @@
-import { useQuery } from "@apollo/client/react";
+import { useQuery, useMutation, useApolloClient } from "@apollo/client/react";
 import { GET_PROFILE } from "../../graphql/queries.js";
 import { Link } from "react-router-dom";
-import { Navigate } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
+import { LOGOUT_USER } from "../../graphql/mutations.js";
 
 export default function Profile() {
     const { data, loading, error } = useQuery(GET_PROFILE, { fetchPolicy: "network-only" });
+    const [logout] = useMutation(LOGOUT_USER);
+    const client = useApolloClient();
+    const navigate = useNavigate();
 
     if (loading) return <p>Loading...</p>;
     if (error) return <p>{error.message}</p>;
 
     const user = data?.me;
+
+
+    async function handleLogout() {
+        try {
+            const { data } = await logout();
+            if (data?.logout) {
+                await client.clearStore();
+                await client.refetchQueries({ include: [GET_PROFILE] });
+                navigate("/", { replace: true });
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    }
 
     return (
         <main className="profile">
@@ -23,7 +41,7 @@ export default function Profile() {
                 <p>Wins: {user.wins}</p>
                 <p>Losses: {user.losses}</p>
             </div>
-            <Link to="/logout">Logout</Link>
+            <button onClick={handleLogout}>Logout</button>
         </main>
     )
 }
