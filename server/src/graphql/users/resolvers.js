@@ -1,15 +1,54 @@
 import { GraphQLError } from "graphql";
 import { users as userCollection } from "../../db/mongoCollections.js";
 import bcrypt from "bcrypt";
+import { ObjectId } from "mongodb";
+
+const MAX_BYTES = 72; //bcrypt limit
 
 export const resolvers = {
+  Query: {
+    me: async (_, args, context) => {
+      const userId = context.req.session?.userId;
+
+      if (!userId) {
+        return null;
+      }
+
+      if (!ObjectId.isValid(userId)) {
+        return null;
+      }
+
+      const users = await userCollection();
+      const user = await users.findOne({ _id: new ObjectId(userId) });
+
+      if (!user) {
+        return null;
+      }
+
+      const _id = user._id.toString();
+      const username = user.username;
+      const email = user.email;
+      const elo = user.elo;
+      const wins = user.wins;
+      const losses = user.losses;
+
+      return {
+        _id: _id,
+        username: username,
+        email: email,
+        elo: elo,
+        wins: wins,
+        losses: losses,
+      };
+    },
+  },
+
   Mutation: {
     signup: async (_, args) => {
       const username = args.username.trim();
       const email = args.email.trim().toLowerCase();
-      const password = args.password.trim();
+      const password = args.password;
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      const MAX_BYTES = 72; //bcrypt limit
 
       if (username.length < 3 || username.length > 30) {
         throw new GraphQLError("Username must be between 3 and 30 characters", {
@@ -29,14 +68,14 @@ export const resolvers = {
         });
       }
 
-      if (password.length < 12) {
+      if (password.trim().length < 12) {
         throw new GraphQLError("Password must be at least 12 characters", {
           extensions: { code: "BAD_USER_INPUT" },
         });
       }
 
       if (Buffer.byteLength(password, "utf8") > MAX_BYTES) {
-        throw new GraphQLError("Password must be less than 73 characters", {
+        throw new GraphQLError("Password must be less than 73 bytes", {
           extensions: { code: "BAD_USER_INPUT" },
         });
       }
@@ -94,13 +133,25 @@ export const resolvers = {
     },
 
     login: async (_, args, context) => {
-      const email = args.email.trim().toLowerCase();
+      const username = args.username.trim();
       const password = args.password;
       const users = await userCollection();
-      const user = await users.findOne({ email: email });
-      const valid = await bcrypt.compare(password, user.hashedPassword);
+      const user = await users.findOne({ username: username });
 
-      if (!user || !valid) {
+      if (!user) {
+        throw new GraphQLError("Invalid credentials", {
+          extensions: { code: "UNAUTHENTICATED" },
+        });
+      }
+
+      if (Buffer.byteLength(password, "utf8") > MAX_BYTES) {
+        throw new GraphQLError("Password must be less than 73 characters", {
+          extensions: { code: "BAD_USER_INPUT" },
+        });
+      }
+
+      const valid = await bcrypt.compare(password, user.hashedPassword);
+      if (!valid) {
         throw new GraphQLError("Invalid credentials", {
           extensions: { code: "UNAUTHENTICATED" },
         });
@@ -134,15 +185,15 @@ export const resolvers = {
       });
 
       let _id = user._id.toString();
-      const username = user.username;
-      const user_email = user.email;
+      const user_username = user.username;
+      const email = user.email;
       const elo = user.elo;
       const wins = user.wins;
       const losses = user.losses;
 
       return {
         _id: _id,
-        username: username,
+        username: user_username,
         email: email,
         elo: elo,
         wins: wins,

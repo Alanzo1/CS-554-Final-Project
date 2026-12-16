@@ -107,7 +107,7 @@ Login:
 
 ```graphql
 mutation {
-  login(email: "user@test.com", password: "Password123!") {
+  login(username: "testUser", password: "Password123!") {
     _id
     username
     email
@@ -120,5 +120,20 @@ Logout:
 ```graphql
 mutation {
   logout
+}
+```
+
+Me Query (retrieves authenticated user):
+
+```graphql
+query {
+  me {
+    _id
+    username
+    email
+    elo
+    wins
+    losses
+  }
 }
 ```

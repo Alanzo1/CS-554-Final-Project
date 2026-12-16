@@ -24,7 +24,7 @@ export const typeDefs = `#graphql
 
   extend type Mutation {
     signup(username: String!, email: String!, password: String!): User!
-    login(email: String!, password: String!): User!
+    login(username: String!, password: String!): User!
     logout: Boolean!
   }
 `;
