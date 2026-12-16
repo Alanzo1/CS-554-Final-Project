@@ -1,4 +1,8 @@
-:root {
+* {
+    box-sizing: border-box;
+}
+
+#root {
     --text: #475569;
     --text-h: #111827;
     --bg: #f8fafc;
@@ -25,8 +29,10 @@
     --radius-md: 8px;
     --radius-lg: 12px;
 
-    --max-width: 1200px;
-    --navbar-height: 64px;
+    width: 100%;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
 
     font: 18px/145% var(--sans);
     letter-spacing: 0.18px;

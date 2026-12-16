@@ -5,17 +5,19 @@ export default function Match() {
     const match = useLocation().state;
 
     return (
-        <div>
-            <h1>Match</h1>
-            {match ? (
-                <>
-                    <p>Opponent: {match.opponent.username}</p>
-                    <p>Problem: {match.problem.title}</p>
-                </>
-            ) : (
-                <p>Match {matchId}</p>
-            )}
-        </div>
+        <main className="match">
+            <div>
+                <h1>Match</h1>
+                {match ? (
+                    <>
+                        <p>Opponent: {match.opponent.username}</p>
+                        <p>Problem: {match.problem.title}</p>
+                    </>
+                ) : (
+                    <p>Match {matchId}</p>
+                )}
+            </div>
+        </main>
     );
 }
 
