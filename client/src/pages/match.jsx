@@ -1,4 +1,5 @@
 import { useLocation, useParams } from "react-router-dom";
+import ProblemSolver from "../components/ProblemSolver.jsx";
 
 export default function Match() {
     const { matchId } = useParams();
@@ -11,7 +12,7 @@ export default function Match() {
                 {match ? (
                     <>
                         <p>Opponent: {match.opponent.username}</p>
-                        <p>Problem: {match.problem.title}</p>
+                        <ProblemSolver slug={match.problem.slug} />
                     </>
                 ) : (
                     <p>Match {matchId}</p>
