@@ -91,6 +91,29 @@ Limiting Rules:
 - Redis counters expire automatically.
 - Login attempts exceeding either limit return a TOO_MANY_REQUESTS error.
 
+## Seeding the Database
+
+From the server directory run:
+
+```bash
+npm run seed
+```
+
+This will populate the database with initial coding problems and user accounts.
+
+| Username    | ELO | Wins | Losses |
+| ----------- | --: | ---: | -----: |
+| demoPlayer1 | 100 |    5 |      1 |
+| demoPlayer2 |  50 |    3 |      2 |
+| demoPlayer3 |   0 |    0 |      0 |
+
+All demonstration accounts use the password `DemoPassword123!`.
+
+These accounts are intended for local testing and demonstration only.
+
+Running the seed script again preserves existing user accounts but
+replaces existing coding problems.
+
 ### GraphQL Operations
 
 Available on the Apollo Client at http://localhost:4000/graphql
