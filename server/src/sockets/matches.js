@@ -11,7 +11,7 @@ export const getMatch = async (matchId) => {
 };
 
 // end match with winnerId as the winner
-export const finishMatch = async (isObjectType, matchId, winnerId, reason = 'solved') => {
+export const finishMatch = async (io, matchId, winnerId, reason = 'solved') => {
     const match = await getMatch(matchId);
     if (!match) return { finished: false };
 
