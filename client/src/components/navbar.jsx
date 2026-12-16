@@ -16,14 +16,15 @@ export default function Navbar() {
                     <NavLink to="/play">Play</NavLink>
                     <NavLink to="/problems">Problems</NavLink>
                     <NavLink to="/leaderboard">Leaderboard</NavLink>
-                    <NavLink to="/profile">Profile</NavLink>
                 </div>
-                {!loading && !error && !user && (
-                    <div className="nav-auth">
-                        <NavLink to="/login">Login</NavLink>
-                        <NavLink to="/signup">Sign Up</NavLink>
-                    </div>
-                )}
+                <div className="nav-auth"><NavLink to="/profile">Profile</NavLink>
+                    {!loading && !error && !user && (
+                        <div className="nav-logsign">
+                            <NavLink to="/login">Login</NavLink>
+                            <NavLink to="/signup">Sign Up</NavLink>
+                        </div>
+                    )}
+                </div>
             </div>
         </nav >
     )

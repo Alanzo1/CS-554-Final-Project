@@ -3,6 +3,7 @@
 }
 
 #root {
+
     --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
     --heading: var(--sans);
     --mono: ui-monospace, Consolas, monospace;
@@ -75,16 +76,19 @@ h3 {
 }
 
 h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 700;
     letter-spacing: -0.03em;
 }
 
 h2 {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
 }
 
 h3 {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
 }
 
 h4 {
