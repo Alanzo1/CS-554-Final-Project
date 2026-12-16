@@ -80,6 +80,17 @@ Logging out destroys the session in Redis and clears the session cookie.
 
 Login and Logout require the client to support session cookies for authentication to persist between requests.
 
+## Login Rate Limiting
+
+Login attempts (successful and unsuccesful) are limited using Redis which can help to prevent brute-force attacks
+
+Limiting Rules:
+
+- Maximum of 5 login attempts per username per minute.
+- Maximum of 30 login attempts per IP address per minute.
+- Redis counters expire automatically.
+- Login attempts exceeding either limit return a TOO_MANY_REQUESTS error.
+
 ### GraphQL Operations
 
 Available on the Apollo Client at http://localhost:4000/graphql
