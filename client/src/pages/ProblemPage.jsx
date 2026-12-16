@@ -66,7 +66,7 @@ function ProblemPage() {
             terminalLines.push(
                 '',
                 `Hidden tests: ${hiddenPassed}/${hiddenTests.length} passed` +
-                    (hiddenNotRun > 0 ? ` (${hiddenNotRun} not run)` : '')
+                (hiddenNotRun > 0 ? ` (${hiddenNotRun} not run)` : '')
             );
         }
 
@@ -75,42 +75,44 @@ function ProblemPage() {
     }
 
     return (
-        <div style={{ display: 'flex', gap: 16, padding: 16, textAlign: 'left' }}>
-            <div style={{ flex: 1 }}>
-                <h2>{problem.title}</h2>
-                <p>{problem.description}</p>
-                {problem.examples.map((ex, i) => (
-                    <pre key={i}>
-                        Input: {ex.input}
-                        {'\n'}Output: {ex.output}
-                    </pre>
-                ))}
-            </div>
+        <main className='problem-page'>
+            <div style={{ display: 'flex', gap: 16, padding: 16, textAlign: 'left' }}>
+                <div style={{ flex: 1 }}>
+                    <h2>{problem.title}</h2>
+                    <p>{problem.description}</p>
+                    {problem.examples.map((ex, i) => (
+                        <pre key={i}>
+                            Input: {ex.input}
+                            {'\n'}Output: {ex.output}
+                        </pre>
+                    ))}
+                </div>
 
-            <div style={{ flex: 1 }}>
-                <CodeEditor value={currentCode} onChange={setCode} height="55vh" />
-                <button type="button" onClick={handleSubmit} disabled={loading} style={{ marginTop: 8 }}>
-                    {loading ? 'Running...' : 'Submit'}
-                </button>
-                <button type="button" onClick={handleReset} style={{ marginTop: 8, marginLeft: 8 }}>
-                    Reset
-                </button>
-                <pre
-                    style={{
-                        marginTop: 8,
-                        padding: 12,
-                        height: 220,
-                        overflowY: 'auto',
-                        background: '#1e1e1e',
-                        color: terminalColor,
-                        fontFamily: 'monospace',
-                        whiteSpace: 'pre-wrap'
-                    }}
-                >
-                    {terminalLines.join('\n')}
-                </pre>
+                <div style={{ flex: 1 }}>
+                    <CodeEditor value={currentCode} onChange={setCode} height="55vh" />
+                    <button type="button" onClick={handleSubmit} disabled={loading} style={{ marginTop: 8 }}>
+                        {loading ? 'Running...' : 'Submit'}
+                    </button>
+                    <button type="button" onClick={handleReset} style={{ marginTop: 8, marginLeft: 8 }}>
+                        Reset
+                    </button>
+                    <pre
+                        style={{
+                            marginTop: 8,
+                            padding: 12,
+                            height: 220,
+                            overflowY: 'auto',
+                            background: '#1e1e1e',
+                            color: terminalColor,
+                            fontFamily: 'monospace',
+                            whiteSpace: 'pre-wrap'
+                        }}
+                    >
+                        {terminalLines.join('\n')}
+                    </pre>
+                </div>
             </div>
-        </div>
+        </main>
     );
 }
 

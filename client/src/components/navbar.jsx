@@ -10,20 +10,21 @@ export default function Navbar() {
     return (
         <nav className="navbar">
             <div className="nav-container">
+
                 <div className="nav-links">
                     <NavLink to="/">Home</NavLink>
                     <NavLink to="/play">Play</NavLink>
                     <NavLink to="/problems">Problems</NavLink>
                     <NavLink to="/leaderboard">Leaderboard</NavLink>
                     <NavLink to="/profile">Profile</NavLink>
-                    {!loading && !error && !user && (
-                        <div className="navbar-auth">
-                            <NavLink to="/login">Login</NavLink>
-                            <NavLink to="/signup">Sign Up</NavLink>
-                        </div>
-                    )}
                 </div>
+                {!loading && !error && !user && (
+                    <div className="nav-auth">
+                        <NavLink to="/login">Login</NavLink>
+                        <NavLink to="/signup">Sign Up</NavLink>
+                    </div>
+                )}
             </div>
-        </nav>
+        </nav >
     )
 }
