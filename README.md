@@ -114,6 +114,24 @@ These accounts are intended for local testing and demonstration only.
 Running the seed script again preserves existing user accounts but
 replaces existing coding problems.
 
+## ELO Ranking System
+
+Player rankings are calculated using the Elo rating system.
+
+- All newly registered users start at 0 ELO.
+- The K-factor is set to 32.
+- Rating changes are calculated based on the difference between
+  the two players' existing ratings.
+- Defeating a higher-rated player generally awards more ELO.
+- ELO changes are rounded to the nearest integer.
+- Player ratings cannot fall below 0.
+- Wins and losses are recorded regardless of the player's rating.
+
+The minimum rating of 0 is a modification of the standard Elo
+system to prevent players from accumulating negative ratings.
+
+The leaderboard retrieves users in descending order of ELO.
+
 ### GraphQL Operations
 
 Available on the Apollo Client at http://localhost:4000/graphql
