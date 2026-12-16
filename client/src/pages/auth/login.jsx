@@ -31,7 +31,7 @@ export default function Login() {
         <main className="login">
             <h1>Login</h1>
             <form onSubmit={handleLogin}>
-                <input type="string" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+                <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
                 <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 <button className="login-button" type="submit" disabled={loading}>
                     {loading ? "Logging in..." : "Login"}
