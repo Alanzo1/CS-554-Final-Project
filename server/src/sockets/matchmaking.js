@@ -1,5 +1,6 @@
 import { redisConnection } from "../cache/redisConnection.js";
 import { getRandomProblem } from "../db/problems.js";
+import { getUsernames } from "../db/users.js";
 
 // redis keys used by matchmaking
 export const QUEUE_KEY = 'mm:queue';
@@ -56,6 +57,7 @@ const startMatch = async (io, [userA, userB]) => {
         }
 
         const problem = await getRandomProblem();
+        const names = await getUsernames([userA, userB]);
         const matchId = crypto.randomUUID();
         const startedAt = Date.now();
 
@@ -80,10 +82,10 @@ const startMatch = async (io, [userA, userB]) => {
 
         // each player gets the opponents name
         const info = {matchId, problem: {slug: problem.slug, title: problem.title}, startedAt};
-        io.to(`user:${userA}`).emit('match:found', {...info, opponent: userB});
-        io.to(`user:${userB}`).emit('match:found', {...info, opponent: userA});
+        io.to(`user:${userA}`).emit('match:found', {...info, opponent: {id: userB, username: names[userB]}});
+        io.to(`user:${userB}`).emit('match:found', {...info, opponent: {id: userA, username: names[userA]}});
 
-        console.log(`match: ${userA} vs ${userB} on ${problem.slug}`);
+        console.log(`match ${matchId}: ${names[userA]} vs ${names[userB]} on ${problem.slug}`);
     } catch (e) {
         console.error('startMatch failed, requeueing players:', e);
         await requeue([userA, userB]);
