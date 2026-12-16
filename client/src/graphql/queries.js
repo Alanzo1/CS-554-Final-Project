@@ -37,3 +37,15 @@ export const GET_PROFILE = gql`
     }
   }
 `;
+
+export const GET_LEADERBOARD = gql`
+    query GetLeaderboard {
+        leaderboard {
+            _id
+            username
+            elo
+            wins
+            losses
+        }
+    }
+`;
