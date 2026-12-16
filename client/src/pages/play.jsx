@@ -46,9 +46,9 @@ export default function Play() {
                 searchingRef.current = false
             }
         };
-     }, [navigate]);
+    }, [navigate]);
 
-     const findMatch = () => {
+    const findMatch = () => {
         setError(null);
         setStatus('joining');
 
@@ -64,29 +64,31 @@ export default function Play() {
             }
             setSearching(true);
         });
-     };
+    };
 
-     const cancel = () => {
+    const cancel = () => {
         socket.emit('queue:leave');
         setSearching(false);
-     };
+    };
 
-     return (
-        <div>
-            <h1>Play</h1>
+    return (
+        <main className="play-page">
+            <div>
+                <h1>Play</h1>
 
-            {status === 'searching' ? (
-                <>
-                    <p>Searching for an opponent...</p>
-                    <button type="button" onClick={cancel}>Cancel</button>
-                </>
-            ) : (
-                <button type="button" onClick={findMatch} disabled={status === 'joining'}>
-                    {status === 'joining' ? 'Joining...' : "Find Match"}
-                </button>
-            )}
+                {status === 'searching' ? (
+                    <>
+                        <p>Searching for an opponent...</p>
+                        <button type="button" onClick={cancel}>Cancel</button>
+                    </>
+                ) : (
+                    <button type="button" onClick={findMatch} disabled={status === 'joining'}>
+                        {status === 'joining' ? 'Joining...' : "Find Match"}
+                    </button>
+                )}
 
-            {error && <p>{error}</p>}
-        </div>
-     )
+                {error && <p>{error}</p>}
+            </div>
+        </main>
+    )
 }
