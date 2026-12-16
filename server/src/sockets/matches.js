@@ -15,9 +15,9 @@ export const finishMatch = async (io, matchId, winnerId, reason = 'solved') => {
     const match = await getMatch(matchId);
     if (!match) return { finished: false };
 
-    const { userA, userB } = match;
-    if (winnerId !== userA && winnerId !== userB) return { finished: false };
-    const loserId = winnerId === userA ? userB : userA;
+    const { playerA, playerB } = match;
+    if (winnerId !== playerA && winnerId !== playerB) return { finished: false };
+    const loserId = winnerId === playerA ? playerB : playerA;
 
     // takes care of ties 
     const client = await redisConnection();
@@ -27,7 +27,7 @@ export const finishMatch = async (io, matchId, winnerId, reason = 'solved') => {
     // mark match finished and free both players from match
     await client.multi()
         .hSet(matchKey(matchId), { status: 'finished', reason, finishedAt: String(Date.now()) })
-        .del([activeKey(userA), activeKey(userB)])
+        .del([activeKey(playerA), activeKey(playerB)])
         .exec();
 
     // dev-login users skipped
@@ -51,6 +51,6 @@ export const finishMatch = async (io, matchId, winnerId, reason = 'solved') => {
     });
     io.in(room).socketsLeave(room);
 
-    console.log(`match ${match.Id} over: ${names[winnerId]} beat ${names[loserId]} (${reason}), +${eloChange})`);
+    console.log(`match ${matchId} over: ${names[winnerId]} beat ${names[loserId]} (${reason}), +${eloChange})`);
     return { finished: true, eloChange };
 }
