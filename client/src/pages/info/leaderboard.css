@@ -1,0 +1,66 @@
+.leaderboard-list {
+    list-style: none;
+    padding: 0;
+    max-width: 900px;
+    width: 100%;
+    margin: 24px auto;
+}
+
+.player {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.rank {
+    width: 32px;
+    flex-shrink: 0;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text);
+}
+
+.leaderboard-card {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background-color: var(--bg);
+}
+
+.card-header {
+    /* name and elo */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.board-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-h);
+}
+
+.board-elo {
+    font-weight: 600;
+    color: var(--text-h);
+}
+
+.card-lower {
+    /*the rest of the player stats*/
+    display: flex;
+    gap: 24px;
+    font-size: 14px;
+}
+
+.board-wins {
+    color: #16a34a;
+}
+
+.board-losses {
+    color: #dc2626;
+}
