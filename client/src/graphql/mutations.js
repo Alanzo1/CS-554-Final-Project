@@ -20,19 +20,21 @@ export const SUBMIT_SOLUTION = gql`
   }
 `;
 export const SIGNUP_USER = gql`
-    mutation SignupUser($username: String!, $password: String!) {
-        signup(username: $username, password: $password) {
+    mutation SignupUser($username: String!, $email: String!, $password: String!) {
+        signup(username: $username, email: $email, password: $password) {
             _id
             username
+            email
         }
     }
 `;
 
 export const LOGIN_USER = gql`
-    mutation LoginUser($username: String!, $password: String!) {
-        login(username: $username, password: $password) {
+    mutation LoginUser($email: String!, $password: String!) {
+        login(email: $email, password: $password) {
             _id
             username
+            email
         }
     }
 `;
