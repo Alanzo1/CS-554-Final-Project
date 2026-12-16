@@ -41,6 +41,69 @@ export const resolvers = {
         losses: losses,
       };
     },
+
+    profile: async (_, args) => {
+      const username = args.username.trim();
+
+      if (username.length < 3 || username.length > 30) {
+        throw new GraphQLError("Invalid username", {
+          extensions: { code: "BAD_USER_INPUT" },
+        });
+      }
+
+      if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+        throw new GraphQLError("Invalid username", {
+          extensions: { code: "BAD_USER_INPUT" },
+        });
+      }
+
+      const users = await userCollection();
+      const user = await users.findOne({ username: username });
+
+      if (!user) {
+        return null;
+      }
+
+      const _id = user._id.toString();
+      const user_username = user.username;
+      const elo = user.elo;
+      const wins = user.wins;
+      const losses = user.losses;
+
+      return {
+        _id: _id,
+        username: user_username,
+        elo: elo,
+        wins: wins,
+        losses: losses,
+      };
+    },
+
+    leaderboard: async () => {
+      const users = await userCollection();
+      const userList = await users.find({}).sort({ elo: -1 }).toArray();
+      const leaderboard = [];
+
+      for (let user of userList) {
+        let _id = user._id.toString();
+        let username = user.username;
+        let elo = user.elo;
+        let wins = user.wins;
+        let losses = user.losses;
+
+        const publicUser = {
+          _id: _id,
+          username: username,
+          elo: elo,
+          wins: wins,
+          losses: losses,
+        };
+
+        leaderboard.push(publicUser);
+      }
+
+      return leaderboard;
+    },
   },
 
   Mutation: {
