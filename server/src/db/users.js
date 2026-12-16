@@ -5,7 +5,7 @@ const K_FACTOR = 32;
 
 export const getUsernames = async (userIds) => {
   const objectIds = userIds
-    .filter((id) => /^[0-9a-f]{24}$/i.test(id));
+    .filter((id) => /^[0-9a-f]{24}$/i.test(id))
     .map((id) => new ObjectId(id));
 
   const users = await userCollection();
