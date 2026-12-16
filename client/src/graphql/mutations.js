@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client';
 
 export const SUBMIT_SOLUTION = gql`
-  mutation SubmitSolution($problemSlug: String!, $code: String!, $language: String!) {
-    submitSolution(problemSlug: $problemSlug, code: $code, language: $language) {
+  mutation SubmitSolution($problemSlug: String!, $code: String!, $language: String!, $matchId: ID) {
+    submitSolution(problemSlug: $problemSlug, code: $code, language: $language, matchId: $matchId) {
       passed
       total
       runtimeMs
