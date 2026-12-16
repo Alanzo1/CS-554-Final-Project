@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { useQuery } from "@apollo/client/react";
 import { GET_PROFILE } from "../graphql/queries.js";
-import "./Navbar.css"
+import "./navbar.css"
 
 export default function Navbar() {
     const { data, loading, error } = useQuery(GET_PROFILE, { fetchPolicy: "network-only" });
