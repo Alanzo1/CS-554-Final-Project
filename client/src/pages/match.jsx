@@ -1,4 +1,4 @@
-import { useLocation, useParams, Link } from "react-router-dom";
+import { useLocation, useParams, Link, useNavigate } from "react-router-dom";
 import ProblemSolver from "../components/ProblemSolver.jsx";
 import { socket } from "../socket.js";
 import { useEffect, useState } from "react";
@@ -7,6 +7,17 @@ export default function Match() {
     const { matchId } = useParams();
     const match = useLocation().state;
     const [result, setResult] = useState(null);
+    const navigate = useNavigate();
+    const [leaveError, setLeaveError] = useState(null);
+
+    const leaveMatch = () => {
+        if (!window.confirm('Leave the match? Your opponent will win.')) return;
+        setLeaveError(null);
+        socket.timeout(5000).emit('match:forfeit', (err, res) => {
+            if (err) return setLeaveError('server did not respond, try again');
+            if (!res.ok) return setLeaveError(res.error);
+        });
+    }
 
     useEffect(() => {
         const onMatchOver = (data) => {
@@ -26,10 +37,21 @@ export default function Match() {
                 {match ? (
                     <>
                         <p>Opponent: {match.opponent.username}</p>
+                        
+                        {!result && (
+                            <button type="button" className="leave-button" onClick={leaveMatch}>
+                                Leave match
+                            </button>
+                        )}
+                        {leaveError && <p>{leaveError}</p>}
 
                         {result && (
                             <div className={`match-result ${won ? 'won' : 'lost'}`}>
-                                <h2>{won ? 'You won!' : `${result.winner.username} won`}</h2>
+                                <h2>
+                                    {won ? 'You won!' : `${result.winner.username} won`}
+                                    {result.reason === 'forfeit' && ` (${result.loser.username} left)`}
+
+                                </h2>
                                 {result.eloChange > 0 && (
                                     <p>ELO {won ? '+' : '-'}{result.eloChange}</p>
                                 )}

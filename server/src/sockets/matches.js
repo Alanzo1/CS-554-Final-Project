@@ -54,3 +54,26 @@ export const finishMatch = async (io, matchId, winnerId, reason = 'solved') => {
     console.log(`match ${matchId} over: ${names[winnerId]} beat ${names[loserId]} (${reason}), +${eloChange})`);
     return { finished: true, eloChange };
 }
+
+export const registerMatch = (io, socket) => {
+    const { userId } = socket.data;
+
+    socket.on('match:forfeit', async (ack) => {
+        const reply = (data) => { if (typeof ack === 'function') ack(data) }
+        try {
+            const client = await redisConnection();
+            const matchId = await client.get(activeKey(userId));
+            if (!matchId) return reply({ ok: false, error: 'you are not in a match' });
+
+            const match = await getMatch(matchId);
+            if (!match) return reply({ ok: false, error: 'Match not found' });
+
+            const winnerId = userId === match.playerA ? match.playerB : match.playerA;
+            const { finished } = await finishMatch(io, matchId, winnerId, 'forfeit');
+            reply(finished ? { ok: true } : { ok: false, error: 'This match is already over' });
+        } catch (e) {
+            console.error('match:forfeit failed:', e);
+            reply({ ok: false, error: 'Could not leave match' });
+        }
+    });
+}

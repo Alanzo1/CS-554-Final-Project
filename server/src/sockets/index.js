@@ -1,5 +1,6 @@
 import {socketAuth} from './auth.js';
 import {registerMatchmaking} from './matchmaking.js';
+import { registerMatch } from './matches.js';
 
 // socket.io setup lives here
 export const registerSockets = (io) => {
@@ -12,6 +13,7 @@ export const registerSockets = (io) => {
         // personal room ; reach a user on any of their tabs
         socket.join(`user:${userId}`);
         registerMatchmaking(io, socket);
+        registerMatch(io, socket);
 
         socket.on('disconnect', () => {
             console.log(`socket disconnected ${socket.id} (user ${userId})`);
