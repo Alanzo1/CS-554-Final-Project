@@ -24,6 +24,7 @@ export const typeDefs = `#graphql
   }
 
   extend type Mutation {
-    submitSolution(problemSlug: String!, code: String!, language: String!): Submission!
+    submitSolution(problemSlug: String!, code: String!, language: String!, matchId: ID): Submission!
   }
+
 `;

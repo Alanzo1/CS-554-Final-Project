@@ -42,6 +42,14 @@ if (process.env.DEV_AUTH === "true" && process.env.NODE_ENV !== "production") {
   console.log("DEV_AUTH enabled: /dev/login is available");
 }
 
+// socket.io
+const io = new Server(httpServer, {
+  cors: { origin: CLIENT_ORIGIN, credentials: true },
+});
+
+io.engine.use(sessions);
+registerSockets(io);
+
 // Apollo
 const apollo = new ApolloServer({
   typeDefs,
@@ -58,17 +66,10 @@ app.use(
       req: req, //access session
       res: res, //clear cookies for logout
       session: req.session,
+      io: io
     }),
   })
 );
-
-// Socket.io (same port as Apollo)
-const io = new Server(httpServer, {
-  cors: { origin: CLIENT_ORIGIN, credentials: true },
-});
-
-io.engine.use(sessions);
-registerSockets(io);
 
 httpServer.listen(PORT, () => {
   console.log(`Server ready at http://localhost:${PORT}/graphql`);

@@ -6,7 +6,7 @@ import { SUBMIT_SOLUTION } from '../graphql/mutations.js';
 
 // Problem description, editor, submit button and terminal
 // Used by the practice page and the match page
-function ProblemSolver({ slug }) {
+function ProblemSolver({ slug, matchId, locked = false }) {
     const { data: problemData, loading: problemLoading, error: problemError } =
         useQuery(GET_PROBLEM, { variables: { slug } });
 
@@ -23,7 +23,7 @@ function ProblemSolver({ slug }) {
     const currentCode = code ?? problem.starterCode;
 
     const handleSubmit = () => {
-        submitSolution({ variables: { problemSlug: problem.slug, code: currentCode, language: 'javascript' } });
+        submitSolution({ variables: { problemSlug: problem.slug, code: currentCode, language: 'javascript', matchId } });
     };
 
     const handleReset = () => {
@@ -88,7 +88,7 @@ function ProblemSolver({ slug }) {
 
             <div style={{ flex: 1 }}>
                 <CodeEditor value={currentCode} onChange={setCode} height="55vh" />
-                <button type="button" onClick={handleSubmit} disabled={loading} style={{ marginTop: 8 }}>
+                <button type="button" onClick={handleSubmit} disabled={loading || locked} style={{ marginTop: 8 }}>
                     {loading ? 'Running...' : 'Submit'}
                 </button>
                 <button type="button" onClick={handleReset} style={{ marginTop: 8, marginLeft: 8 }}>

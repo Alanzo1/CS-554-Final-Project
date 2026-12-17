@@ -1,13 +1,7 @@
 import { redisConnection } from "../cache/redisConnection.js";
 import { getRandomProblem } from "../db/problems.js";
 import { getUsernames } from "../db/users.js";
-
-// redis keys used by matchmaking
-export const QUEUE_KEY = 'mm:queue';
-const MATCH_TTL = 60 * 60; // matches expire after an hour
-const matchKey = (matchId) => `match:${matchId}`; // hash with match info
-const activeKey = (userId) => `mm:active:${userId}`; // userId -> current matchId
-const roomName = (matchId) => `room:${matchId}`; // socket room
+import { QUEUE_KEY, MATCH_TTL, matchKey, activeKey, roomName } from './keys.js';
 
 // acknowledgment callback if the client passes one
 const reply = (ack, data) => {

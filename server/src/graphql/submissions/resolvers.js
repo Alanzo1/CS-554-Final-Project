@@ -4,6 +4,7 @@ import {
   submissions as submissionCollection
 } from '../../db/mongoCollections.js';
 import {runSubmission} from '../../runner/runSubmission.js';
+import {getMatch, finishMatch} from '../../sockets/matches.js';
 
 // Spam safeguard
 const MAX_RUNNING = 4; 
@@ -54,6 +55,26 @@ export const resolvers = {
         });
       }
 
+      // make sure match is real and active
+      let match = null;
+      if (args.matchId) {
+        const userId = context.session?.userId;
+        if (!userId) {
+          throw new GraphQLError(`You must be logged in to submit in a match`, {extensions: {code: 'UNAUTHENTICTED'}});
+        }
+
+        match = await getMatch(args.matchId);
+        if (!match || match.status !== 'active') {
+          throw new GraphQLError(`This match is over`, {extensions: {code: 'BAD_USER_INPUT'}});
+        }
+        if (userId !== match.playerA && userId !== match.playerB) {
+          throw new GraphQLError(`You are not in this match`, {extensions: {code: 'FORBIDDEN'}});
+        }
+        if (match.problemSlug !== args.problemSlug) {
+            throw new GraphQLError(`Wrong problem for this match`, {extensions: {code: 'BAD_USER_INPUT'}});
+        }
+      }
+
       running.add(submitter);
       lastSubmit.set(submitter, Date.now());
         if (lastSubmit.size > 1000) {
@@ -93,6 +114,12 @@ export const resolvers = {
           extensions: {code: 'INTERNAL_SERVER_ERROR'}
         });
       }
+
+      const accepted = !result.error && result.total > 0 && result.passed === result.total;
+      if (match && accepted) {
+        await finishMatch(context.io, args.matchId, context.session.userId);
+      }
+
       return newSubmission;
     }
   }
