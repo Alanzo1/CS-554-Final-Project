@@ -1,11 +1,13 @@
 import { useLocation, useParams, Link, useNavigate } from "react-router-dom";
 import ProblemSolver from "../components/ProblemSolver.jsx";
-import { socket } from "../socket.js";
 import { useEffect, useState } from "react";
+import { socket, connectSocket, getSavedMatch } from "../socket.js";
 
 export default function Match() {
     const { matchId } = useParams();
-    const match = useLocation().state;
+    const location = useLocation();
+    const saved = getSavedMatch();
+    const match = location.state ?? (saved?.matchId ? saved : null);
     const [result, setResult] = useState(null);
     const navigate = useNavigate();
     const [leaveError, setLeaveError] = useState(null);
@@ -20,6 +22,7 @@ export default function Match() {
     }
 
     useEffect(() => {
+        connectSocket();
         const onMatchOver = (data) => {
             if (data.matchId === matchId) setResult(data);
         };

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from 'react-router-dom';
-import { socket, connectSocket } from '../socket.js';
+import { useNavigate, Link } from 'react-router-dom';
+import { socket, connectSocket, getSavedMatch } from '../socket.js';
 import "./play.css"
 
 export default function Play() {
     const navigate = useNavigate();
+    const savedMatch = getSavedMatch();
     const [status, setStatus] = useState('idle');
     const [error, setError] = useState(null);
 
@@ -79,6 +80,13 @@ export default function Play() {
                     <h1>Play</h1>
                     <p className="play-desc">Test your skills against other players!</p>
                 </header>
+
+                {savedMatch && (
+                    <p>
+                        You're in a match against <strong>{savedMatch.opponent.username}</strong>.{' '}
+                        <Link to={`/match/${savedMatch.matchId}`} state={savedMatch}>Return to match</Link>
+                    </p>
+                )}
 
                 {status === 'searching' ? (
                     <>
