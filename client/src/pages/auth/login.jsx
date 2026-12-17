@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useNavigate, useLocation} from "react-router-dom";
 import { LOGIN_USER } from "../../graphql/mutations.js";
 import { GET_PROFILE } from "../../graphql/queries.js";
+import { reconnectSocket } from "../../socket.js";
 
 export default function Login() {
     const [username, setUsername] = useState("");
@@ -19,6 +20,7 @@ export default function Login() {
 
         try {
             const result = await login({ variables: { username, password } });
+            reconnectSocket();
             console.log(result.data)
             navigate("/profile");
         } catch (err) {

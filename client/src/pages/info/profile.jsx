@@ -1,8 +1,8 @@
 import { useQuery, useMutation, useApolloClient } from "@apollo/client/react";
 import { GET_PROFILE } from "../../graphql/queries.js";
-import { Link } from "react-router-dom";
 import { useNavigate } from 'react-router-dom';
 import { LOGOUT_USER } from "../../graphql/mutations.js";
+import { clearSavedMatch, disconnectSocket } from "../../socket.js";
 
 export default function Profile() {
     const { data, loading, error } = useQuery(GET_PROFILE, { fetchPolicy: "network-only" });
@@ -23,6 +23,8 @@ export default function Profile() {
                 await client.clearStore();
                 await client.refetchQueries({ include: [GET_PROFILE] });
                 navigate("/", { replace: true });
+                disconnectSocket();
+                clearSavedMatch();
             }
         } catch (err) {
             console.error(err);

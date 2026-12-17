@@ -39,9 +39,10 @@ const saveMatch = (match) => {
     try { sessionStorage.setItem(MATCH_KEY, JSON.stringify(match)); } catch { }
 }
 
-const clearMatch = () => {
+
+export const clearSavedMatch = () => {
     try { sessionStorage.removeItem(MATCH_KEY); } catch { }
-}
+};
 
 socket.on('match:found', saveMatch);
-socket.on('match:over', clearMatch);
+socket.on('match:over', clearSavedMatch);

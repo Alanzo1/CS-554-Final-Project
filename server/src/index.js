@@ -14,7 +14,6 @@ import { redisConnection } from "./cache/redisConnection.js";
 import { sessionMiddleware } from "./cache/session.js";
 import { registerSockets } from "./sockets/index.js";
 import { resetQueue } from "./sockets/matchmaking.js";
-import devAuthRoutes from "./routes/devAuth.js";
 
 const PORT = process.env.PORT || 4000;
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
@@ -35,12 +34,6 @@ const httpServer = http.createServer(app);
 const sessions = await sessionMiddleware();
 app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
 app.use(sessions);
-
-// TEMP
-if (process.env.DEV_AUTH === "true" && process.env.NODE_ENV !== "production") {
-  app.use("/dev", devAuthRoutes);
-  console.log("DEV_AUTH enabled: /dev/login is available");
-}
 
 // socket.io
 const io = new Server(httpServer, {
