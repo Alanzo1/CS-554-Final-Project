@@ -26,6 +26,11 @@
     color-scheme: light dark;
     color: var(--text);
     background-color: var(--bg);
+    background-image: url(./assets/logo\ sillhouette2.png);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -45,7 +50,6 @@
         --accent-hover: #c4b5fd;
         --accent-bg: rgba(167, 139, 250, 0.1);
         --accent-border: rgba(167, 139, 250, 0.5);
-
         --success: #4ade80;
         --error: #f87171;
         --warning: #fbbf24;
@@ -57,6 +61,7 @@ body {
     margin: 0;
     min-width: 0;
     min-height: 100svh;
+    background-color: var(--bg);
 }
 
 #root {
